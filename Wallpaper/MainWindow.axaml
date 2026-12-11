@@ -1,0 +1,182 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ x:Class="Wallpaper.MainWindow" Width="1080" Height="760" MinWidth="820" MinHeight="480"
+ WindowStartupLocation="CenterScreen" Title="Наш декор">
+ <Grid RowDefinitions="Auto,*" x:Name="Page">
+  <Border x:Name="PageHeader" Background="#BBD9B2" Padding="26,10">
+   <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+    <Image Source="/Assets/logo.png" Width="72" Height="72" Stretch="Uniform"/>
+    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+     <TextBlock Text="Наш декор" FontSize="21" Foreground="#2D6033" LineHeight="24"/>
+     <TextBlock x:Name="Heading" Text="Загрузка каталога…" FontSize="32" LineHeight="40" FontWeight="SemiBold"/>
+    </StackPanel>
+    <Button Grid.Column="2" x:Name="SwitchDb" Content="База данных" Click="ShowLogin" IsVisible="False" VerticalAlignment="Center"/>
+   </Grid>
+  </Border>
+  <ScrollViewer Grid.Row="1" x:Name="Login" IsVisible="False">
+   <StackPanel Width="540" Spacing="6" Margin="24">
+    <Button Classes="primary" Click="OpenLocal" Content="Открыть локальную базу"/>
+    <TextBlock Text="Локальная база и MySQL хранят изменения отдельно." TextWrapping="Wrap"/>
+    <TextBlock Text="Подключение к MySQL" FontSize="28" FontWeight="Bold"/>
+    <Grid ColumnDefinitions="*,110" ColumnSpacing="12">
+     <StackPanel><TextBlock Text="Сервер"/><TextBox x:Name="Host" Text="127.0.0.1"/></StackPanel>
+     <StackPanel Grid.Column="1"><TextBlock Text="Порт"/><TextBox x:Name="Port" Text="3306"/></StackPanel>
+    </Grid>
+    <TextBlock Text="Пользователь MySQL"/>
+    <TextBox x:Name="UserName" Text="root"/>
+    <TextBlock Text="Пароль MySQL"/>
+    <TextBox x:Name="Password" PasswordChar="●"/>
+    <TextBlock Text="База данных"/>
+    <TextBox x:Name="DatabaseName" Text="nash_decor"/>
+    <CheckBox x:Name="CreateDemo" Content="Создать nash_decor из данных «Наш декор»"/>
+    <TextBlock Text="Отметьте только при первом запуске на новом сервере. Существующие таблицы не перезаписываются." TextWrapping="Wrap" Foreground="#2D6033"/>
+    <Button Classes="primary" Click="Connect" Content="Подключиться" Margin="0,8"/>
+   </StackPanel>
+  </ScrollViewer>
+  <Grid Grid.Row="1" x:Name="Catalog" IsVisible="False" RowDefinitions="Auto,*" Margin="26,14,16,0">
+   <DockPanel Margin="0,0,12,10">
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10">
+     <Button Content="Расчёт закупки" Click="OpenCalculator"/>
+     <Button Content="Обновить" Click="Refresh"/>
+     <Button Classes="primary" Content="+ Добавить продукцию" Click="Add"/>
+    </StackPanel>
+    <TextBox x:Name="Search" Watermark="Название или артикул" TextChanged="Filter" Margin="0,0,12,0" VerticalAlignment="Center"/>
+   </DockPanel>
+   <Grid Grid.Row="1" RowDefinitions="Auto,*">
+   <TextBlock x:Name="CountLabel" Foreground="#2D6033" Margin="0,0,0,6"/>
+   <ScrollViewer Grid.Row="1" x:Name="ListScroll">
+    <ItemsControl x:Name="Cards">
+     <ItemsControl.ItemTemplate>
+      <DataTemplate>
+       <Grid ColumnDefinitions="*,Auto" Margin="0,0,12,14" ColumnSpacing="8">
+       <Button Classes="card" Margin="0" Click="Edit" ToolTip.Tip="Открыть для редактирования">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+         <Border IsVisible="{Binding HasPhoto}" CornerRadius="5" ClipToBounds="True" Height="100" Width="84">
+          <Image Source="{Binding Preview}" Stretch="UniformToFill"/>
+         </Border>
+         <StackPanel Grid.Column="1" Spacing="0">
+          <TextBlock LineHeight="34" Text="{Binding Heading}" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,6"/>
+          <TextBlock LineHeight="29" Text="{Binding ArticleText}" TextWrapping="Wrap"/>
+          <TextBlock LineHeight="29" Text="{Binding PartnerText}" TextWrapping="Wrap"/>
+          <TextBlock LineHeight="29" Text="{Binding WidthText}"/>
+         </StackPanel>
+         <StackPanel Grid.Column="2" Spacing="0">
+          <TextBlock Text="Стоимость" HorizontalAlignment="Right"/>
+          <TextBlock Text="{Binding CostText}" FontSize="28" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+         </StackPanel>
+        </Grid>
+       </Button>
+       <Button Grid.Column="1" Content="Материалы" Click="ShowMaterials" VerticalAlignment="Center"/>
+       </Grid>
+      </DataTemplate>
+     </ItemsControl.ItemTemplate>
+    </ItemsControl>
+   </ScrollViewer>
+   </Grid>
+  </Grid>
+  <Grid Grid.Row="1" x:Name="Editor" RowDefinitions="*,Auto" IsVisible="False">
+   <ScrollViewer x:Name="EditorScroll">
+   <StackPanel MaxWidth="720" Margin="24,12" Spacing="4">
+    <StackPanel Orientation="Horizontal" Spacing="10">
+     <Image x:Name="Sample" Width="68" Height="68" Stretch="UniformToFill"/>
+     <Button Content="Выбрать фото" Click="PickPhoto"/>
+     <Button Content="Убрать фото" Click="ResetPhoto"/>
+    </StackPanel>
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+    <StackPanel>
+    <TextBlock Text="Артикул"/>
+    <TextBox x:Name="Article" MaxLength="40"/>
+    </StackPanel>
+    <StackPanel Grid.Column="1">
+    <TextBlock Text="Тип продукции"/>
+    <ComboBox x:Name="Types" HorizontalAlignment="Stretch" PlaceholderText="Выберите тип"/>
+    </StackPanel>
+    </Grid>
+    <TextBlock Text="Наименование"/>
+    <TextBox x:Name="ProductName" MaxLength="150"/>
+    <Grid ColumnDefinitions="3*,2*" ColumnSpacing="16">
+    <StackPanel>
+    <TextBlock Text="Минимальная стоимость для партнёра, ₽"/>
+    <TextBox x:Name="PartnerPrice" Watermark="Например, 490,00"/>
+    </StackPanel>
+    <StackPanel Grid.Column="1">
+    <TextBlock Text="Ширина рулона, м"/>
+    <TextBox x:Name="RollWidth" Watermark="Например, 0,53"/>
+    </StackPanel>
+    </Grid>
+    <TextBlock Text="Введите число от нуля, до двух знаков после запятой." Foreground="#2D6033"/>
+    <TextBlock Text="Материалы для производства" FontSize="26" FontWeight="SemiBold" Margin="0,12,0,0"/>
+    <TextBlock Text="Введите расход на один рулон. Пустое поле исключает материал. Допускается до четырёх знаков после запятой." TextWrapping="Wrap"/>
+    <StackPanel x:Name="Amounts" Spacing="6"/>
+   </StackPanel>
+   </ScrollViewer>
+   <Border Grid.Row="1" Background="White" BorderBrush="#BBD9B2" BorderThickness="0,1,0,0" Padding="24,6">
+   <StackPanel MaxWidth="720">
+    <Border Background="#BBD9B2" Padding="14,5" CornerRadius="5" Margin="0,6">
+     <ScrollViewer MaxHeight="90"><TextBlock x:Name="Details" TextWrapping="Wrap"/></ScrollViewer>
+    </Border>
+    <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,8">
+     <Button Content="Назад" Click="Back"/>
+     <Button Classes="primary" Content="Сохранить" Click="Save"/>
+    </StackPanel>
+   </StackPanel>
+   </Border>
+  </Grid>
+  <Grid Grid.Row="1" x:Name="Calculator" RowDefinitions="*,Auto" IsVisible="False">
+   <ScrollViewer x:Name="CalculatorScroll">
+   <StackPanel MaxWidth="720" Margin="24,12" Spacing="6">
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+     <StackPanel>
+      <TextBlock Text="Тип продукции"/>
+      <ComboBox x:Name="CalcType" HorizontalAlignment="Stretch"/>
+     </StackPanel>
+     <StackPanel Grid.Column="1">
+      <TextBlock Text="Тип материала"/>
+      <ComboBox x:Name="CalcMaterial" HorizontalAlignment="Stretch"/>
+     </StackPanel>
+    </Grid>
+    <TextBlock Text="Материал на складе"/>
+    <ComboBox x:Name="StockItem" HorizontalAlignment="Stretch" PlaceholderText="Выберите материал или введите остаток вручную"/>
+    <TextBlock x:Name="StockNote" Foreground="#2D6033" TextWrapping="Wrap"/>
+    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="6">
+     <StackPanel>
+      <TextBlock Text="Количество продукции, шт."/>
+      <TextBox x:Name="CalcCount" Text="1"/>
+     </StackPanel>
+     <StackPanel Grid.Column="1">
+      <TextBlock Text="Остаток для расчёта"/>
+      <TextBox x:Name="CalcStock" Text="0"/>
+     </StackPanel>
+     <StackPanel Grid.Row="1">
+      <TextBlock Text="Параметр продукции 1"/>
+      <TextBox x:Name="CalcFirst" Watermark="Например, 0,77"/>
+     </StackPanel>
+     <StackPanel Grid.Row="1" Grid.Column="1">
+      <TextBlock Text="Параметр продукции 2"/>
+      <TextBox x:Name="CalcSecond" Watermark="Например, 10"/>
+     </StackPanel>
+    </Grid>
+    <Expander Header="Нормативы расчёта" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+     <StackPanel Spacing="4">
+      <TextBlock Text="Коэффициент продукции"/>
+      <TextBox x:Name="Factor"/>
+      <TextBlock Text="Название типа материала"/>
+      <TextBox x:Name="KindName" MaxLength="100"/>
+      <TextBlock Text="Брак, % (от 0 до 100)"/>
+      <TextBox x:Name="Defect"/>
+      <Button Content="Сохранить нормативы" Click="SaveRules"/>
+     </StackPanel>
+    </Expander>
+   </StackPanel>
+   </ScrollViewer>
+   <Border Grid.Row="1" Background="White" BorderBrush="#BBD9B2" BorderThickness="0,1,0,0" Padding="24,6">
+   <StackPanel MaxWidth="720">
+    <Border Background="#BBD9B2" Padding="14,5" CornerRadius="5"><TextBlock x:Name="CalcResult" LineHeight="32" Text="Введите параметры для расчёта." TextWrapping="Wrap"/></Border>
+    <StackPanel Orientation="Horizontal" Spacing="12">
+     <Button Content="Назад" Click="Back"/>
+     <Button Classes="primary" Content="Рассчитать" Click="CalculatePurchase"/>
+    </StackPanel>
+   </StackPanel>
+   </Border>
+  </Grid>
+ </Grid>
+</Window>

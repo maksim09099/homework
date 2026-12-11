@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>Assets/logo.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.8"/>
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.8"/>
+    <PackageReference Include="MySql.Data" Version="9.3.0"/>
+    <AvaloniaResource Include="Assets/**"/>
+    <EmbeddedResource Include="Database/setup.sql"/>
+    <EmbeddedResource Include="Database/catalog.db"/>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.20"/>
+  </ItemGroup>
+</Project>
+
